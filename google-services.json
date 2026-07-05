@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "302226994477",
+    "project_id": "epilytixweb",
+    "storage_bucket": "epilytixweb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:302226994477:android:91e47e3c25d268ba548fa4",
+        "android_client_info": {
+          "package_name": "com.epilytix.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcN1FSo9aU6oL9lcHM09yP8outSSIvjkA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -120,6 +120,10 @@ export default function FoundersScreen() {
 
   const handleEditFounder = async () => {
     if (!selectedFounder) return;
+    if (!isCEO && selectedFounder._id !== user?._id && selectedFounder.email?.toLowerCase() !== user?.email?.toLowerCase()) {
+      Alert.alert('Error', 'You can only edit your own information');
+      return;
+    }
     if (!editFirstName || !editLastName || !editEmail) {
       Alert.alert('Error', 'First Name, Last Name, and Email are required');
       return;
@@ -142,6 +146,10 @@ export default function FoundersScreen() {
   };
 
   const handleToggleActive = async (founder: Founder) => {
+    if (!isCEO) {
+      Alert.alert('Error', 'Only the CEO can activate or deactivate co-founders');
+      return;
+    }
     try {
       await apiClient.patch(`/users/founders/${founder._id}`, {
         isActive: !founder.isActive,
@@ -153,6 +161,11 @@ export default function FoundersScreen() {
   };
 
   const handleDeleteFounder = (founder: Founder) => {
+    const isSelf = founder._id === user?._id || founder.email?.toLowerCase() === user?.email?.toLowerCase();
+    if (!isCEO && !isSelf) {
+      Alert.alert('Error', 'You can only delete your own profile');
+      return;
+    }
     Alert.alert('Delete Founder', `Are you sure you want to remove ${founder.firstName}?`, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -194,7 +207,7 @@ export default function FoundersScreen() {
   };
 
   const renderItem = ({ item }: { item: Founder }) => {
-    const isSelf = item.email === user?.email;
+    const isSelf = item._id === user?._id || (item.email && user?.email && item.email.toLowerCase() === user.email.toLowerCase());
     const canManage = isCEO || isSelf;
 
     return (

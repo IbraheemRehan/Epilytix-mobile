@@ -304,7 +304,7 @@ export default function SettingsScreen() {
         {
           icon: 'information-circle-outline',
           label: 'App Version',
-          subtitle: '1.0.0',
+          subtitle: '1.1',
         },
       ],
     },

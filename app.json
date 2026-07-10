@@ -2,7 +2,7 @@
   "expo": {
     "name": "Epilytix",
     "slug": "Epilytix-mobile",
-    "version": "1.0.0",
+    "version": "1.1",
     "orientation": "portrait",
     "icon": "./assets/icon_small_white.png",
     "scheme": "epilytixmobile",

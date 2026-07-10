@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiClient } from '../../../api/client';
 import { theme } from '../../../theme/theme';
 import { useAppSelector } from '../../../store/hooks';
+import { useFocusEffect } from 'expo-router';
 
 interface Founder {
   _id: string;
@@ -50,6 +51,7 @@ export default function FoundersScreen() {
   const [newLastName, setNewLastName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   
   // Edit founder form state
   const [editFirstName, setEditFirstName] = useState('');
@@ -74,9 +76,11 @@ export default function FoundersScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchFounders();
-  }, [fetchFounders]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchFounders();
+    }, [fetchFounders])
+  );
 
   const handleAddFounder = async () => {
     const emailToUse = isCEO ? newEmail : user?.email;
@@ -159,7 +163,11 @@ export default function FoundersScreen() {
             await apiClient.delete(`/users/founders/${founder._id}`);
             fetchFounders();
           } catch (err: any) {
-            Alert.alert('Error', err.response?.data?.message || 'Failed to delete founder');
+            const status = err?.response?.status;
+            const serverMsg = err?.response?.data?.message || err?.response?.data?.error;
+            const msg = serverMsg || err?.message || 'Failed to delete founder';
+            console.error('Delete founder error:', status, serverMsg, err?.message);
+            Alert.alert('Error', status ? `[${status}] ${msg}` : msg);
           }
         },
       },
@@ -205,11 +213,6 @@ export default function FoundersScreen() {
             </View>
           </View>
           <View style={styles.cardActions}>
-            {isCEO && (
-              <TouchableOpacity onPress={() => openPermissions(item)} style={styles.actionBtn}>
-                <Ionicons name="key-outline" size={20} color={theme.colors.accent} />
-              </TouchableOpacity>
-            )}
             {isCEO && (
               <TouchableOpacity onPress={() => handleToggleActive(item)} style={styles.actionBtn}>
                 <Ionicons
@@ -283,7 +286,26 @@ export default function FoundersScreen() {
               keyboardType="email-address"
               editable={isCEO}
             />
-            <TextInput style={styles.modalInput} placeholder="Temporary Password" placeholderTextColor={theme.colors.text.secondary} value={newPassword} onChangeText={setNewPassword} secureTextEntry />
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Temporary Password"
+                placeholderTextColor={theme.colors.text.secondary}
+                value={newPassword}
+                onChangeText={setNewPassword}
+                secureTextEntry={!showNewPassword}
+              />
+              <TouchableOpacity
+                style={styles.eyeButton}
+                onPress={() => setShowNewPassword(!showNewPassword)}
+              >
+                <Ionicons
+                  name={showNewPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color={theme.colors.text.secondary}
+                />
+              </TouchableOpacity>
+            </View>
             <View style={styles.modalActions}>
               <TouchableOpacity onPress={() => setShowAddModal(false)} style={styles.cancelBtn}>
                 <Text style={styles.cancelBtnText}>Cancel</Text>
@@ -403,4 +425,22 @@ const styles = StyleSheet.create({
   permList: { maxHeight: 300 },
   permRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: theme.spacing.sm, borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   permLabel: { ...theme.typography.body },
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+  },
+  passwordInput: {
+    flex: 1,
+    padding: theme.spacing.md,
+    ...theme.typography.body,
+    color: theme.colors.text.primary,
+  },
+  eyeButton: {
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.md,
+  },
 });
